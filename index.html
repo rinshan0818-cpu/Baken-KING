@@ -3496,6 +3496,8 @@ function bkKnownRaceGrade(b){
 const bkHistoricalGoingRows=[["2026-11-07","福島","稍重","良","稍重","稍重","良","良","良","稍重","稍重","稍重","稍重","稍重"],["2026-11-07","京都","良","良","良","良","良","良","良","良","良","良","良","良"],["2026-11-07","東京","稍重","稍重","良","良","稍重","稍重","良","良","稍重","良","良","良"],["2026-11-08","福島","稍重","稍重","稍重","稍重","稍重","稍重","稍重","稍重","稍重","稍重","稍重","稍重"],["2026-11-08","京都","良","良","良","良","良","良","良","良","良","良","良","良"],["2026-11-08","東京","良","良","良","良","良","良","良","良","良","良","良","良"],["2026-11-14","福島","良","良","良","良","良","良","良","良","良","良","良","良"],["2026-11-14","京都","良","良","良","良","良","良","良","良","良","良","良","良"],["2026-11-14","東京","良","良","良","良","良","良","良","良","良","良","良","良"],["2026-11-15","福島","良","良","良","稍重","稍重","稍重","稍重","稍重","稍重","稍重","稍重","重"],["2026-11-15","京都","稍重","稍重","稍重","不良","重","不良","重","不良","重","不良","重","重"],["2026-11-15","東京","良","良","良","良","良","良","良","良","良","良","良","良"]];
 const bkHistoricalGoing=new Map(bkHistoricalGoingRows.flatMap(([date,venue,...goings])=>
  goings.map((going,i)=>[[date,venue,i+1].join('|'),going])));
+// Historical race-level going checked against published result tables.
+for(const [date,venue,n,going] of [["2026-11-21","京都",1,"良"],["2026-11-21","京都",2,"良"],["2026-11-21","京都",4,"良"],["2026-11-21","福島",1,"不良"],["2026-11-21","福島",2,"不良"],["2026-11-21","福島",3,"不良"],["2026-11-23","福島",1,"稍重"],["2026-11-23","福島",4,"良"]])bkHistoricalGoing.set([date,venue,n].join('|'),going);
 const bkOfficialRestrictionKey='baken-official-race-restriction-v1';
 function bkSaveOfficialRestrictions(races){
  try{
@@ -3648,7 +3650,7 @@ function bkDetailValue(b,key){if(key==='style'){const raw=b.betStyle||b.mode||b.
   const official=JSON.parse(localStorage.getItem(bkOfficialRestrictionKey)||'{}');
   if(['牝馬限定','若手騎手','その他（一般）'].includes(official?.[verifiedKey]))return [official[verifiedKey]];
  }catch{}
- const verified=bkVerifiedEntryCategory.get(verifiedKey);
+ const verified=verifiedKey==='2026-11-23|福島|1'?'その他（一般）':bkVerifiedEntryCategory.get(verifiedKey);
  if(verified)return [verified];
  const raw=bkMeta(b,'restriction');
  const values=Array.isArray(raw)?raw:typeof raw==='string'?[raw]:[];
