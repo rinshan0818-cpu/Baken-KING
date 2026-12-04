@@ -3499,6 +3499,7 @@ const bkHistoricalGoing=new Map(bkHistoricalGoingRows.flatMap(([date,venue,...go
 // Historical race-level going checked against published result tables.
 for(const [date,venue,n,going] of [["2026-11-21","京都",1,"良"],["2026-11-21","京都",2,"良"],["2026-11-21","京都",4,"良"],["2026-11-21","福島",1,"不良"],["2026-11-21","福島",2,"不良"],["2026-11-21","福島",3,"不良"],["2026-11-23","福島",1,"稍重"],["2026-11-23","福島",4,"良"]])bkHistoricalGoing.set([date,venue,n].join('|'),going);
 for(const [venue,n] of [["京都",1],["京都",4],["京都",11],["東京",1],["東京",12]])bkHistoricalGoing.set(["2026-11-22",venue,n].join('|'),"良");
+bkHistoricalGoing.set("2026-11-23|東京|7","良");
 const bkOfficialRestrictionKey='baken-official-race-restriction-v1';
 function bkSaveOfficialRestrictions(races){
  try{
@@ -3651,7 +3652,7 @@ function bkDetailValue(b,key){if(key==='style'){const raw=b.betStyle||b.mode||b.
   const official=JSON.parse(localStorage.getItem(bkOfficialRestrictionKey)||'{}');
   if(['牝馬限定','若手騎手','その他（一般）'].includes(official?.[verifiedKey]))return [official[verifiedKey]];
  }catch{}
- const verified=verifiedKey==='2026-11-23|福島|1'?'その他（一般）':bkVerifiedEntryCategory.get(verifiedKey);
+ const verified=['2026-11-23|福島|1','2026-11-23|東京|7'].includes(verifiedKey)?'その他（一般）':bkVerifiedEntryCategory.get(verifiedKey);
  if(verified)return [verified];
  const raw=bkMeta(b,'restriction');
  const values=Array.isArray(raw)?raw:typeof raw==='string'?[raw]:[];
