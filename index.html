@@ -3676,6 +3676,19 @@ function bkRenderDetail(bets){
  if(unknown.length)tableRows.push({name:'データ未連携',stake:missing.stake,paid:missing.paid});
  bkTable('dataDetail',tableRows,config.label);
  if(unknown.length)host.append(bkNode('p','未連携の購入 '+unknown.length+'枚（'+fmt(missing.stake)+'）は分類せず別表示しています。過去の出馬表情報が保存されていない場合は自動補完できません。','muted'));
+ if(unknown.length&&(bkDetail==='going'||bkDetail==='restriction')){
+  const missingRaces=new Map();let unidentified=0;
+  for(const b of unknown){
+   const date=b.raceDate,venue=b.raceVenue,n=Number(b.raceNumber);
+   if(!/^20\d{2}-\d{2}-\d{2}$/.test(date||'')||!['札幌','函館','福島','新潟','東京','中山','中京','京都','阪神','小倉'].includes(venue)||!Number.isInteger(n)||n<1||n>12){unidentified++;continue}
+   const key=date+' '+venue+n+'R';missingRaces.set(key,(missingRaces.get(key)||0)+1);
+  }
+  const details=document.createElement('details');
+  details.append(bkNode('summary','未連携レース一覧（'+missingRaces.size+'レース）'));
+  for(const [key,count] of [...missingRaces].sort((a,b)=>a[0].localeCompare(b[0])))details.append(bkNode('p',key+' ／ '+count+'枚','muted'));
+  if(unidentified)details.append(bkNode('p','開催情報を特定できない馬券 '+unidentified+'枚','muted'));
+  host.append(details);
+ }
  if(!valid.length&&!unknown.length)host.append(bkNode('p','この期間に購入した馬券はありません。','bk-empty'));
 }
 function bkRenderCross(bets){const filters={venue:$('detailVenue').value,surface:$('detailSurface').value,distance:$('detailDistance').value,type:$('detailType').value},active=Object.values(filters).some(Boolean),source=bkPeriodBets(bets);const eligible=source.filter(b=>(!filters.venue||bkDetailValue(b,'venue')===filters.venue)&&(!filters.surface||bkDetailValue(b,'surface')===filters.surface)&&(!filters.distance||bkDetailValue(b,'distance')===({short:'〜1400m',mile:'1401〜1800m',middle:'1801〜2400m',long:'2401m〜'})[filters.distance])&&(!filters.type||b.type===filters.type));const x=bkAnalytics(eligible);$('detailFilterSummary').replaceChildren(bkNode('strong',bkRate(x.paid,x.stake)),bkNode('p','収支 '+fmt(x.net)+' ／ 購入 '+fmt(x.stake)+' ／ 払戻 '+fmt(x.paid)+' ／ '+x.tickets+'点','muted'));$('detailFilterNote').textContent=active?'選択条件に一致する記録のみを集計。未連携の属性は条件一致として扱いません。':'全期間／選択期間の購入履歴を集計しています。'}
