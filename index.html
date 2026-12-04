@@ -3498,6 +3498,7 @@ const bkHistoricalGoing=new Map(bkHistoricalGoingRows.flatMap(([date,venue,...go
  goings.map((going,i)=>[[date,venue,i+1].join('|'),going])));
 // Historical race-level going checked against published result tables.
 for(const [date,venue,n,going] of [["2026-11-21","京都",1,"良"],["2026-11-21","京都",2,"良"],["2026-11-21","京都",4,"良"],["2026-11-21","福島",1,"不良"],["2026-11-21","福島",2,"不良"],["2026-11-21","福島",3,"不良"],["2026-11-23","福島",1,"稍重"],["2026-11-23","福島",4,"良"]])bkHistoricalGoing.set([date,venue,n].join('|'),going);
+for(const [venue,n] of [["京都",1],["京都",4],["京都",11],["東京",1],["東京",12]])bkHistoricalGoing.set(["2026-11-22",venue,n].join('|'),"良");
 const bkOfficialRestrictionKey='baken-official-race-restriction-v1';
 function bkSaveOfficialRestrictions(races){
  try{
@@ -3666,8 +3667,9 @@ function bkRenderDetail(bets){
  host.replaceChildren();
  const source=bkPeriodBets(bets);
  const known=source.map(b=>({bet:b,value:bkDetailValue(b,bkDetail)}));
- const valid=known.filter(x=>x.value!=null&&(!Array.isArray(x.value)||x.value.length>0));
- const unknown=known.filter(x=>x.value==null||(Array.isArray(x.value)&&!x.value.length)).map(x=>x.bet);
+ const isMissing=x=>x.value==null||x.value==='データ未連携'||(Array.isArray(x.value)&&(!x.value.length||x.value.every(v=>v==='データ未連携')));
+ const valid=known.filter(x=>!isMissing(x));
+ const unknown=known.filter(isMissing).map(x=>x.bet);
  const total=bkAnalytics(source),missing=bkAnalytics(unknown);
  const summary=bkNode('p','分析対象 '+fmt(total.stake)+' ／ 分類済み '+fmt(total.stake-missing.stake)+' ／ 未連携 '+fmt(missing.stake),'muted');
  host.append(summary);
