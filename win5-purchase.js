@@ -223,16 +223,17 @@ function render(){
  message.textContent=!demoMode&&snapshot?.legacyCount?'旧共通財布のWIN5券が残っています。二重計上防止のため購入を保留しています':expired?'今後の日程は未公開です':!x.cards.every(Boolean)?'対象レースの出馬表を待っています':x.count.some(n=>n===0)?'残り'+x.count.filter(n=>n===0).length+'レース':x.points>5000?'5,000点以内にしてください':x.stake>1000000?'購入額は100万円以内':!demoMode&&selectedDate<today()?'過去開催日は購入できません':!demoMode&&(!Number.isFinite(x.cutoff)||Date.now()>=x.cutoff)?'発売締切を過ぎています':!demoMode&&snapshot?.seasonOver?'シーズン終了中':!demoMode&&x.stake>(snapshot?.balance||0)?'残高不足（残高 '+fmt(snapshot?.balance||0)+'）':demoMode?'デモ表示：残高変更なし':'購入後残高 '+fmt((snapshot?.balance||0)-x.stake);
  const wasOpen=history.open;history.replaceChildren();const historyHeading=node('summary','WIN5 購入履歴（'+((walletSnapshot()?.tickets?.length||0)+demoTickets.length)+'件）');history.append(historyHeading);history.open=wasOpen;
  const purchased=[...demoTickets,...(walletSnapshot()?.tickets||[])].filter(t=>t&&Array.isArray(t.legs));
- // Display every purchased digital ticket on the WIN5 home screen, newest first.
+ // Keep current-day and unresolved tickets visible; settled past tickets remain in history.
+ const visibleTickets=purchased.filter(t=>t.date===today()||t.status!=='settled');
  ticketHome.replaceChildren();
- if(purchased.length){
+ if(visibleTickets.length){
   const heading=node('div');heading.className='w5-ticket-home-heading';
-  heading.append(node('strong','購入済みデジタル投票券（'+purchased.length+'件）'));
+  heading.append(node('strong','購入済みデジタル投票券（'+visibleTickets.length+'件）'));
   const toggle=node('button',votingOpen?'投票画面を閉じる':'＋ 投票を続ける');
   toggle.type='button';toggle.className='w5-vote-link';
   toggle.onclick=()=>{votingOpen=!votingOpen;render();if(votingOpen)votingSection.scrollIntoView({behavior:'smooth',block:'start'})};
   heading.append(toggle);ticketHome.append(heading);
-  purchased.slice().reverse().forEach(ticket=>{
+  visibleTickets.slice().reverse().forEach(ticket=>{
    const group=node('div');group.className='w5-ticket-home-item';
    group.append(digitalTicket(ticket));
    const status=node('p',ticketStateLabel(ticket));status.className='w5-result-status';group.append(status);
@@ -242,7 +243,7 @@ function render(){
   });
  }else{votingOpen=true}
  votingSection.hidden=!votingOpen;
- purchased.slice(-20).reverse().forEach(t=>{
+ purchased.slice().reverse().forEach(t=>{
  const box=node('div');box.className='w5-record';
  box.append(node('strong',t.date+'　'+fmt(t.stake)));
  const show=node('button','デジタル投票券を見る');show.className='outline w5-ticket-first';show.style.marginTop='9px';show.onclick=()=>showTicket(t);
