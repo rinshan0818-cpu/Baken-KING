@@ -3652,7 +3652,7 @@ function bkDetailValue(b,key){if(key==='style'){const raw=b.betStyle||b.mode||b.
   const official=JSON.parse(localStorage.getItem(bkOfficialRestrictionKey)||'{}');
   if(['牝馬限定','若手騎手','その他（一般）'].includes(official?.[verifiedKey]))return [official[verifiedKey]];
  }catch{}
- const historicalCategories={"2026-11-23|福島|4":"その他（一般）","2026-11-22|京都|1":"牝馬限定","2026-11-22|京都|4":"その他（一般）","2026-11-22|京都|11":"その他（一般）","2026-11-22|東京|1":"その他（一般）","2026-11-22|東京|12":"その他（一般）","2026-11-23|福島|1":"その他（一般）","2026-11-23|東京|7":"その他（一般）"};
+ const historicalCategories={"2026-11-21|京都|1":"牝馬限定","2026-11-21|京都|2":"その他（一般）","2026-11-21|京都|4":"その他（一般）","2026-11-21|福島|1":"牝馬限定","2026-11-21|福島|2":"その他（一般）","2026-11-21|福島|3":"その他（一般）","2026-11-23|福島|4":"その他（一般）","2026-11-22|京都|1":"牝馬限定","2026-11-22|京都|4":"その他（一般）","2026-11-22|京都|11":"その他（一般）","2026-11-22|東京|1":"その他（一般）","2026-11-22|東京|12":"その他（一般）","2026-11-23|福島|1":"その他（一般）","2026-11-23|東京|7":"その他（一般）"};
  const verified=historicalCategories[verifiedKey]||bkVerifiedEntryCategory.get(verifiedKey);
  if(verified)return [verified];
  const raw=bkMeta(b,'restriction');
