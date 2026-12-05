@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
-const URL='http://127.0.0.1:8765/';
+const URL='http://127.0.0.1:8765/?bk-recovered-v175b=1';
 const LIVE='keiba-demo-v1';
 const TEST='baken-king-test-state-v1';
 const MODE='baken-king-mode-v1';

@@ -8,7 +8,7 @@ assert(start>0&&end>start);
 async function scenario(change={},shouldReject=false){
  const b={id:'a',status:'pending',officialReady:false,realRaceId:'test',raceDate:'2026-11-08',raceVenue:'東京',raceNumber:5,type:'馬連',unitStake:200,stake:600,picks:[[1,2],[1,3],[2,3]]};
  const s={bets:[b]};let saves=0;
- const ctx={s,console,confirm:()=>true,save:()=>saves++,draw:()=>{},machineRender:()=>{},officialMessage:{textContent:''}};
+ const ctx={s,console,bkSaveOfficialGoing:()=>{},bkSaveOfficialRestrictions:()=>{},confirm:()=>true,save:()=>saves++,draw:()=>{},machineRender:()=>{},officialMessage:{textContent:''}};
  vm.createContext(ctx);
  vm.runInContext(html.slice(start,end)+';this.run=registerVerifiedResults;',ctx);
  const race={date:b.raceDate,venue:b.raceVenue,raceNumber:b.raceNumber,status:'void',

@@ -85,7 +85,9 @@ test('release markers and no private wager transfer',()=>{
  const index=fs.readFileSync('index.html','utf8');
  const version=index.match(/const APP_VERSION='(v\d+\.\d+)';/)?.[1];
  assert(version,'Version declared');
- for(const marker of [`<title>Baken-KING | ${version}</title>`,`現在 ${version}`,`const APP_VERSION='${version}';`])assert(index.includes(marker));
+ for(const marker of [`<title>Baken-KING | ${version}</title>`,`const APP_VERSION='${version}';`])assert(index.includes(marker));
+ assert.match(index,/bkCompareVersions\(version,APP_VERSION\)/);
+ assert.match(index,/label\.textContent='最新版です（'\+APP_VERSION\+'）'/);
  assert.match(source,/const interval=15\*60\*1000/);
  assert.match(source,/if\(busy\|\|!user\|\|localStorage.getItem\('baken-king-mode-v1'\)==='test'\)return/);
  assert.match(source,/await friends\('POST','summary',\{metrics\}\)/);

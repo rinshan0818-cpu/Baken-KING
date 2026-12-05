@@ -22,17 +22,22 @@ function payload(){
 }
 function createImporter(state){
  let saves=0;
+ const goingInputs=[],restrictionInputs=[];
  const factory=new Function('s','save','draw','machineRender','officialMessage',
-  'registerSpecialManualResult','confirm',importerBody+';return registerVerifiedResults;');
+  'registerSpecialManualResult','confirm','bkSaveOfficialGoing','bkSaveOfficialRestrictions',importerBody+';return registerVerifiedResults;');
  return {run:factory(state,()=>{saves++},()=>{},()=>{},
-   {textContent:''},()=>{},()=>true),saves:()=>saves};
+   {textContent:''},()=>{},()=>true,races=>goingInputs.push(races),races=>restrictionInputs.push(races)),
+   saves:()=>saves,goingInputs,restrictionInputs};
 }
 test('Kyoto 11R losing wide BOX becomes settlement-ready with 0 yen, not stuck result-pending',async()=>{
  const b={status:'pending',officialReady:false,realRaceId:'2026-11-07-KYOTO-11',
   raceDate:'2026-11-07',raceVenue:'京都',raceNumber:11,type:'ワイド',
   picks:[[3,4],[3,9],[3,11],[4,9],[4,11],[9,11]],unitStake:500,stake:3000};
  const state={bets:[b]};const x=createImporter(state);
- assert.equal(await x.run(payload(),true),1);
+ const result=payload();
+ assert.equal(await x.run(result,true),1);
+ assert.deepEqual(x.goingInputs,[result.races]);
+ assert.deepEqual(x.restrictionInputs,[result.races]);
  assert.equal(b.officialReady,true);
  assert.equal(b.officialPendingPaid,0);
  assert.deepEqual(b.officialPendingWins,[]);

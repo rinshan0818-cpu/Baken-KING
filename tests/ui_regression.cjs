@@ -2,7 +2,7 @@ const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 
-const origin='http://127.0.0.1:8765/';
+const origin='http://127.0.0.1:8765/?bk-recovered-v175b=1';
 const approvedTabs=['home','predict','tickets','payout','data','win5'];
 const baseSelector='main.wrap > [data-tab]';
 
@@ -45,7 +45,8 @@ const baseSelector='main.wrap > [data-tab]';
   await page.waitForSelector('[data-win5-panel="gacha"]:not([hidden]) #bkWin5Frame');
   const collectionFrame=page.frameLocator('#bkWin5Frame');
   await collectionFrame.locator('#wallet').waitFor({state:'visible'});
-  assert.match(await collectionFrame.locator('#wallet').textContent(),/300,000/,'WIN5 wallet starts independently at 300,000');
+  assert.equal(await page.evaluate(()=>window.BakenWin5Wallet.snapshot().balance),300000,'WIN5 wallet starts independently at 300,000 yen');
+  assert.equal(await collectionFrame.locator('#wallet').textContent(),'0 pt','The gacha displays points, not the WIN5 wallet balance');
   await collectionFrame.locator('#drawTen').waitFor({state:'visible'});
   await collectionFrame.locator('#drawTen').click();
   await collectionFrame.locator('#revealOverlay:not([hidden])').waitFor({state:'visible'});
@@ -192,7 +193,7 @@ const baseSelector='main.wrap > [data-tab]';
     diagnosticHidden:!item('bkCopyNavLog')?.getClientRects().length
    };
   });
-  assert.deepEqual(settingsLayout.headings,['アカウント・友達','通知・アプリ','G1ピンバッジ','データ管理'],
+  assert.deepEqual(settingsLayout.headings,['アカウント・友達','通知・アプリ','データ管理'],
     'Settings group labels changed: '+JSON.stringify(settingsLayout));
   assert.equal(settingsLayout.backups,1,'Backup must be shown in one dedicated panel');
   assert.equal(settingsLayout.oldPanels,0,'Duplicate account-backup panel returned');

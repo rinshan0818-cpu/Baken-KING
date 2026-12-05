@@ -9,7 +9,7 @@ const code=html.slice(start,end);
 function exercise(refundNumbers,verified,picks,expected,corrupt=false){
  const bet={id:'fixture',status:'pending',officialReady:false,realRaceId:'test-race',raceDate:'2026-11-08',raceVenue:'京都',raceNumber:3,type:'馬連',unitStake:200,picks:picks.map(x=>x.slice())};
  const s={bets:[bet]};let saved=0;
- const ctx={s,console,confirm:()=>true,save:()=>saved++,draw:()=>{},machineRender:()=>{},officialMessage:{textContent:''}};
+ const ctx={s,console,bkSaveOfficialGoing:()=>{},bkSaveOfficialRestrictions:()=>{},confirm:()=>true,save:()=>saved++,draw:()=>{},machineRender:()=>{},officialMessage:{textContent:''}};
  vm.createContext(ctx);vm.runInContext(code+';this.run=registerVerifiedResults;',ctx);
  const result={date:bet.raceDate,venue:bet.raceVenue,raceNumber:bet.raceNumber,status:'final',confirmedAt:'2026-11-08T15:00:00+09:00',
  completeTypes:['単勝','複勝','馬連','馬単','ワイド','三連複','三連単'],

@@ -11,9 +11,19 @@ const schedule=[
 ['12-12','中山10','中京10','阪神11','中山11','中京11'],['12-13','中山10','阪神10','中京11','中山11','阪神11'],
 ['12-19','阪神10','中山10','中京11','阪神11','中山11'],['12-20','中山10','阪神10','中京11','中山11','阪神11'],
 ['12-26','中山9','阪神10','中山10','阪神11','中山11'],['12-27','中山9','阪神10','中山10','阪神11','中山11']
-].map(row=>({date:'2026-'+row[0],legs:row.slice(1).map(x=>({venue:x.replace(/[0-9]/g,''),raceNumber:Number(x.match(/[0-9]+/)[0])}))}));
-// The five race identities are sourced from JRA's published 2026 WIN5 list (not inferred from race numbers).
-// Add new officially verified dates before the December 27 list expires.
+].map(row=>['2026-'+row[0],...row.slice(1)]).concat([
+['2027-01-04','中山9','京都10','中山10','京都11','中山11'],
+['2027-01-05','中山9','京都10','中山10','京都11','中山11'],
+['2027-01-09','中山9','京都10','中山10','京都11','中山11'],
+['2027-01-10','中山9','京都10','中山10','京都11','中山11'],
+['2027-01-11','京都9','中山10','京都10','中山11','京都11'],
+['2027-01-16','中山9','京都10','中山10','京都11','中山11'],
+['2027-01-17','中山9','京都10','中山10','京都11','中山11'],
+['2027-01-23','中山10','小倉10','京都11','中山11','小倉11'],
+['2027-01-24','京都10','中山10','小倉11','京都11','中山11']
+]).map(row=>({date:row[0],legs:row.slice(1).map(x=>({venue:x.replace(/[0-9]/g,''),raceNumber:Number(x.match(/[0-9]+/)[0])}))}));
+// The five race identities are sourced from JRA's published WIN5 list (not inferred from race numbers).
+// Add new officially verified dates before the last published date passes.
 const OFFICIAL_SCHEDULE_URL='https://www.jra.go.jp/kouza/win5/info/racelist.html';
 const today=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,10);
 const fmt=n=>Number(n).toLocaleString('ja-JP')+'円';

@@ -38,7 +38,7 @@ const fs=require('node:fs');
   try{
     await saturdayPage.route('**/data/authorized-race-cards.json*',route=>
       route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({races:fullSaturday})}));
-    await saturdayPage.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
+    await saturdayPage.goto('http://127.0.0.1:8765/?bk-recovered-v175b=1',{waitUntil:'domcontentloaded'});
     await saturdayPage.waitForFunction(()=>window.BakenImportedCards?.length===24);
     await saturdayPage.locator('[data-nav="predict"]').click();
     assert.equal(await saturdayPage.locator('#weekVenue option').count(),2);
@@ -59,7 +59,7 @@ const fs=require('node:fs');
       'Full Saturday fixture purchase not saved');
   }finally{await saturdayPage.close()}
   await page.route('**/data/authorized-race-cards.json*',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({races})}));
-  await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
+  await page.goto('http://127.0.0.1:8765/?bk-recovered-v175b=1',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.BakenImportedCards?.length===3);
   await page.locator('[data-nav="predict"]').click();
   assert.equal(await page.locator('#weekDate option').count(),2);

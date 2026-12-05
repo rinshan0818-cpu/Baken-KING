@@ -10,7 +10,7 @@ const today=()=>{
  const page=await browser.newPage();
  try{
   await page.route('**/data/authorized-race-cards.json*',route=>route.fulfill({status:404,body:'Not found'}));
-  await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
+  await page.goto('http://127.0.0.1:8765/?bk-recovered-v175b=1',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>typeof window.BakenImportAuthorizedCards==='function');
   const now=today();
   const past='2026-10-31';

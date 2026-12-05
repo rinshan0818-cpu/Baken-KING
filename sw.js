@@ -25,14 +25,15 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
    target.searchParams.set('t',String(Date.now()));
    // A legacy standalone iOS PWA may not respond to the update button.
    // Navigate the existing client without deleting its origin storage.
-   try{
-    const navigated=await page.navigate(target.href);
+   // Do not await navigation inside activate: the routed request can wait for
+   // activation to finish, while page.navigate waits for that same request.
+   void page.navigate(target.href).then(navigated=>{
     if(!navigated)console.warn('PWA recovery navigation returned no client');
-   }catch(navigationError){
+   }).catch(navigationError=>{
     // Existing versions may not listen for this message; it is a safe fallback.
     try{page.postMessage({type:'BAKEN_PWA_RECOVERY',url:target.href})}catch(_){}
     console.warn('PWA recovery navigation deferred',navigationError);
-   }
+   });
   }catch(e){console.warn('PWA recovery deferred',e)}
  }
 })()));

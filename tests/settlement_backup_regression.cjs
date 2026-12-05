@@ -10,7 +10,7 @@ const LIVE='keiba-demo-v1',TEST='baken-king-test-state-v1';
  try{
   await page.addInitScript(()=>localStorage.setItem('baken-king-mode-v1','test'));
   await page.route('**/data/authorized-race-cards.json*',route=>route.fulfill({status:200,contentType:'application/json',body:'{"races":[]}'}));
-  await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
+  await page.goto('http://127.0.0.1:8765/?bk-recovered-v175b=1',{waitUntil:'domcontentloaded'});
   assert.equal(await page.evaluate(()=>window.BakenCurrentMode()),'test');
   assert.equal(await page.evaluate(()=>window.BakenCreateDemoTickets()),true);
   const original=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),TEST);

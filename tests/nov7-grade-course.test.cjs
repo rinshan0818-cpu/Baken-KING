@@ -7,7 +7,10 @@ const html=fs.readFileSync('index.html','utf8');
 const first=html.indexOf(' const bkVerifiedFixtureDetails=');
 const last=html.indexOf(" window.addEventListener('baken:race-selected'",first);
 assert(first>0&&last>first,'Display-only metadata supplement must exist');
-const code=html.slice(first,last);
+const gradeFirst=html.indexOf('function bkNormalizeGrade(value){');
+const gradeLast=html.indexOf('function bkKnownRaceGrade(b){',gradeFirst);
+assert(gradeFirst>0&&gradeLast>gradeFirst,'The app grade normalizer must exist');
+const code=html.slice(gradeFirst,gradeLast)+html.slice(first,last);
 function render(venue,raceNumber,overrides={}){
  const all=[],title={textContent:''},meta={textContent:''},eyebrow={textContent:'',hidden:false};
  const elem=tag=>({tag,className:'',textContent:'',hidden:false,children:[],
@@ -51,9 +54,9 @@ test('Kyoto 8R officially confirmed J-GIII and jump turf 3170m display',()=>{
  assert.deepEqual(Array.from(item.labels),['障害','J・G3']);
  assert.match(item.meta,/障害 3170m（芝）/);
 });
-test('obstacle, grade and race conditions share one label row',()=>{
- const item=render('京都',8,{restrictions:['混合'],weightRule:'別定'});
- assert.deepEqual(Array.from(item.labels),['障害','J・G3','混合','別定']);
+test('obstacle, grade, displayed restrictions and weight rule share one label row',()=>{
+ const item=render('京都',8,{restrictions:['混合','若手騎手'],weightRule:'別定'});
+ assert.deepEqual(Array.from(item.labels),['障害','J・G3','若手騎手','別定']);
  assert.match(html, /\.bk-race-hero \.bk-race-condition-labels\{display:flex!important;flex-wrap:nowrap!important/);
 });
 test('Kyoto 11R ordinary open is not silently promoted to Listed',()=>{

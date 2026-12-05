@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
  const ctx=await browser.newContext({acceptDownloads:true});
  try{
   const page=await ctx.newPage();
-  await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
+  await page.goto('http://127.0.0.1:8765/?bk-recovered-v175b=1',{waitUntil:'domcontentloaded'});
   await page.locator('[data-nav="settings"]').first().click();
   // Backups are now shown exactly once in the Data management section.
   const snapshot=await page.evaluate(()=>({

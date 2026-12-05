@@ -15,6 +15,7 @@ on:
       - 'tests/account-backup.test.cjs'
       - 'tests/account-backup-ui.test.cjs'
       - 'tests/browser_smoke.cjs'
+      - 'tests/pwa-recovery-storage.test.cjs'
       - 'tests/friends-inline-back.test.cjs'
       - 'tests/friend-startup-release-version.test.cjs'
       - 'tests/friends-post-login-return.test.cjs'
@@ -114,6 +115,8 @@ jobs:
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/baken-server.log 2>&1 &
           sleep 2
+      - name: Test service-worker recovery with existing wager and wallet data
+        run: node tests/pwa-recovery-storage.test.cjs
       - name: Test JWT-only backup transport
         run: node tests/account-backup-transport.test.cjs
       - name: Test safe account backup coordinator

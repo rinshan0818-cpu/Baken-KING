@@ -3,7 +3,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const html=fs.readFileSync('index.html','utf8');
-const start=html.indexOf("const BK_WIN5_LIVE_DATE=");
+const start=html.indexOf("const bkWin5Today=");
 const end=html.indexOf('\nfunction toast(t)',start);
 assert(start>0&&end>start,'WIN5 bridge missing');
 const source=html.slice(start,end);
@@ -68,8 +68,8 @@ test('bad dates, bad legs, scratched horse, insufficient funds are rejected',()=
  assert.equal(JSON.stringify(e.original),e.before);
 });
 test('purchase cutoff and other dates are blocked',()=>{
- assert.equal(setup('2026-11-15T14:34:59+09:00').api.purchase(request('win5-before-1435')).ok,true);
- assert.equal(setup('2026-11-15T14:35:00+09:00').api.purchase(request('win5-at-1435')).ok,false);
+ assert.equal(setup('2026-11-15T14:39:59+09:00').api.purchase(request('win5-before-1440')).ok,true);
+ assert.equal(setup('2026-11-15T14:40:00+09:00').api.purchase(request('win5-at-1440')).ok,false);
  assert.equal(setup('2026-11-16T00:00:00+09:00').api.purchase(request('win5-nov16')).ok,false);
 });
 test('WIN5-only reset clears wallet, badge history and tickets, preserves standard bets',()=>{
@@ -200,4 +200,23 @@ test('same race-day transfer across two winning tickets never exceeds 200k',()=>
  assert.deepEqual(paid,[150000,50000]);
  assert.equal(e.api.settle('win5-winning-stub-2').duplicate,true);
  assert.equal(e.original.balance,212000);
+});
+
+test('JST month rollover tops up once without touching existing tickets or the standard wallet',()=>{
+ const saved=winningWallet(100000);
+ saved.wallet=80000;
+ saved.lastMonthlyTopUpMonth='2026-11';
+ const beforeMidnight=setup('2026-11-30T23:59:59+09:00',{wallet:saved});
+ assert.equal(beforeMidnight.api.snapshot().balance,80000);
+ const midnight=setup('2026-12-01T00:00:00+09:00',{wallet:saved});
+ const snapshot=midnight.api.snapshot();
+ assert.equal(snapshot.balance,1000000);
+ assert.deepEqual(snapshot.tickets,saved.win5Tickets);
+ const stored=JSON.parse(midnight.records.get(midnight.walletKey));
+ assert.equal(stored.lastMonthlyTopUpMonth,'2026-12');
+ stored.wallet-=100;
+ const sameMonth=setup('2026-12-01T00:01:00+09:00',{wallet:stored});
+ assert.equal(sameMonth.api.snapshot().balance,999900);
+ assert.equal(JSON.stringify(midnight.original),midnight.before);
+ assert.equal(JSON.stringify(sameMonth.original),sameMonth.before);
 });

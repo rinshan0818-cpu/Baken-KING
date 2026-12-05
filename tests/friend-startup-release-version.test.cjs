@@ -13,7 +13,9 @@ assert(html.includes("credentials:'same-origin'"),'Do not regress first-party se
 const index=fs.readFileSync('index.html','utf8');
 const version=index.match(/const APP_VERSION='(v\d+\.\d+)';/)?.[1];
 assert(version,'Public app version must be declared');
-for(const line of [`<title>Baken-KING | ${version}</title>`,`現在 ${version}`,`const APP_VERSION='${version}';`])
+for(const line of [`<title>Baken-KING | ${version}</title>`,`const APP_VERSION='${version}';`])
  assert(index.includes(line),'Version marker is not aligned: '+line);
+ assert.match(index,/bkCompareVersions\(version,APP_VERSION\)/);
+ assert.match(index,/label\.textContent='最新版です（'\+APP_VERSION\+'）'/);
 assert(!index.includes('v5.90'),'Previous public version must not remain');
 console.log('PASS: friend load sequence and three aligned '+version+' release markers');
