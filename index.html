@@ -1335,6 +1335,10 @@ body.bk-payout-locked #realAutoSettle[disabled]{display:none!important}
  line-height:1;
  box-sizing:border-box;
 }
+/* Keep two-digit horse numbers intact in narrow formation cells. */
+.bk-ticket-v23 .bk-v26-picks-formation .bk-v26-num{white-space:nowrap;overflow-wrap:normal;word-break:normal;font-variant-numeric:tabular-nums;padding:0}
+.bk-ticket-v23 .bk-v26-picks-formation .bk-v26-formation:has(.bk-v26-leg-packed) .bk-v26-leg-two.bk-v26-leg-big:not(.bk-v26-leg-compact){flex:1.05 1 0;gap:1px}
+.bk-ticket-v23 .bk-v26-picks-formation .bk-v26-formation:has(.bk-v26-leg-packed) .bk-v26-leg-two.bk-v26-leg-big:not(.bk-v26-leg-compact) .bk-v26-num{font-size:clamp(8px,2.4cqw,13px);height:clamp(13px,3.4cqw,20px)}
 /* v4.14: detailed purchase confirmation */
 .bk-purchase-overlay{position:fixed;inset:0;z-index:99999;background:rgba(8,24,45,.65);display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
 .bk-purchase-dialog{width:min(100%,480px);max-height:min(88dvh,780px);overflow:auto;overscroll-behavior:contain;background:#fff;color:#142d4b;border-radius:20px;padding:22px;box-shadow:0 20px 65px #06162966;box-sizing:border-box}
