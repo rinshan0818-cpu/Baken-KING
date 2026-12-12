@@ -486,7 +486,7 @@ function draw(n,price,currency='tickets'){
  const isPointDraw=currency==='points';
  if(stepEntries.length!==50||g1Items.length!==48||!g1AssetsReady){$('message').textContent='バッジデータの読み込み完了後にお試しください。';return;}
  if(isPointDraw&&n!==1){$('message').textContent='ポイントガチャは1回ずつ利用できます。';return;}
- if((isPointDraw?state.points:state.gachaTickets)<(isPointDraw?price:n)){$('message').textContent=isPointDraw?'ポイントが足りません。':'WIN5的中で得られるガチャ券が足りません。';return;}
+ if((isPointDraw?state.points:state.gachaTickets)<(isPointDraw?price:n)){$('message').textContent=isPointDraw?'ポイントが足りません。':'WIN5の精算で獲得できるガチャ券が足りません。';return;}
  try{
   const next={...state,version:1,gachaTickets:state.gachaTickets-(isPointDraw?0:n),points:state.points-(isPointDraw?price:0),owned:{...state.owned},history:state.history.slice()};
   const drawn=[];let earned=0;

@@ -279,7 +279,10 @@ function render(){
    box.append(details);
   }
   if(t.status==='settled'&&t.win5GachaGranted){
-   const rewardLine=node('p','WIN5的中特典：ガチャ券 '+t.win5GachaGranted+'枚 ／ 通常馬券財布へ '+fmt(t.win5TransferYen||0));
+   const rewardText=outcome.hitCount>0
+    ?'WIN5的中特典：ガチャ券 '+t.win5GachaGranted+'枚 ／ 通常馬券財布へ '+fmt(t.win5TransferYen||0)
+    :(t.win5GachaGranted===10?'WIN5ニアピン賞（4/5）':'WIN5特典（3/5）')+'：ガチャ券 '+t.win5GachaGranted+'枚';
+   const rewardLine=node('p',rewardText);
    rewardLine.className='w5-note';box.append(rewardLine);
   }
  }
