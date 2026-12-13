@@ -15,6 +15,7 @@ on:
       - 'tests/account-backup.test.cjs'
       - 'tests/account-backup-ui.test.cjs'
       - 'tests/browser_smoke.cjs'
+      - 'tests/gacha_reveal_regression.cjs'
       - 'tests/pwa-recovery-storage.test.cjs'
       - 'tests/friends-inline-back.test.cjs'
       - 'tests/friend-startup-release-version.test.cjs'
@@ -111,6 +112,8 @@ jobs:
         run: |
           npm install --no-save playwright@1.58.2
           npx playwright install --with-deps chromium
+      - name: Test mobile gacha sequential opening and image fallback
+        run: node --test tests/gacha_reveal_regression.cjs
       - name: Start local app server
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/baken-server.log 2>&1 &

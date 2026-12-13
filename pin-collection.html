@@ -169,7 +169,13 @@ html.bk-embedded .reveal-dialog:has(.bk-reveal-summary){padding:12px;max-height:
 html.bk-embedded .reveal-dialog:has(.bk-reveal-summary) .reveal-actions button{min-height:43px}
 /* Responsive, no-scroll summary after a ten-pull; ordinary single-pull returns directly. */
 html.bk-embedded .reveal-overlay{padding:8px;overflow:hidden;align-items:center}
-html.bk-embedded .reveal-dialog{max-height:calc(100dvh - 16px);overflow:hidden;padding:11px}
+html.bk-embedded .reveal-dialog{height:min(500px,calc(100dvh - 16px));max-height:calc(100dvh - 16px);overflow:hidden;padding:11px;display:flex;flex-direction:column}
+html.bk-embedded .reveal-dialog>.reveal-top,html.bk-embedded .reveal-dialog>#revealCount,html.bk-embedded .reveal-dialog>.reveal-actions{flex:0 0 auto}
+html.bk-embedded .reveal-dialog>.reveal-stage{flex:1 1 auto;min-height:0;margin:7px 0;padding:8px;overflow:auto}
+html.bk-embedded .reveal-dialog .reveal-card>img{width:auto;max-width:min(100%,238px);max-height:clamp(60px,calc(100dvh - 215px),250px);object-fit:contain}
+html.bk-embedded .reveal-dialog .reveal-card>.step-medal{width:auto}
+html.bk-embedded .reveal-dialog>.reveal-stage.bk-reveal-summary{overflow:auto}
+.reveal-art-fallback{font-size:12px;color:#f8e0a7;margin:5px 0}
 html.bk-embedded .reveal-dialog .reveal-stage.bk-reveal-summary{padding:7px}
 html.bk-embedded .reveal-dialog .reveal-top{min-height:32px}
 html.bk-embedded .reveal-dialog .reveal-top strong{font-size:15px}
@@ -334,7 +340,7 @@ const POINT_COST=1000;
 const DUPLICATE_POINTS={step:30,normal:100,holo:500};
 const $=id=>document.getElementById(id);
 let filter='all',lastDraw=[],g1Items=[];
-let revealItems=[],revealIndex=-1,revealPreviousFocus=null,revealTimer=null,revealFinishTimer=null,revealBusy=false,revealLoadToken=0,revealRetry=false;
+let revealItems=[],revealIndex=-1,revealPreviousFocus=null,revealTimer=null,revealFinishTimer=null,revealBusy=false,revealLoadToken=0;
 const badgePreloads=new Map();
 let displayBadgeFiles=new Set();
 let displayBadgeVersion=1;
@@ -556,7 +562,7 @@ function preloadBadge(d){
   };
   img.onerror=()=>{
    const original=d.v==='step'?stepImageURL(d.r):'./collection/pins/'+encodeURIComponent(g1Items.find(x=>x.key===d.key)?.filename||'');
-   if(img.src.endsWith(encodeURIComponent(original.split('/').pop())))return resolve(null);
+   if(img.src===new URL(original,document.baseURI).href)return resolve(null);
    img.onerror=()=>resolve(null);img.src=original;
   };
   img.src=url;
@@ -574,7 +580,7 @@ async function waitForBadge(d){
  let timer;
  try{return await Promise.race([
   preloadBadge(d),
-  new Promise(resolve=>{timer=setTimeout(()=>resolve(null),9000);})
+  new Promise(resolve=>{timer=setTimeout(()=>resolve(null),1200);})
  ]);}
  finally{if(timer)clearTimeout(timer);}
 }
@@ -590,7 +596,7 @@ function prepareAwardCase(){
 function beginReveal(drawn){
  if(revealTimer!==null){clearTimeout(revealTimer);revealTimer=null;}
  if(revealFinishTimer!==null){clearTimeout(revealFinishTimer);revealFinishTimer=null;}
- revealBusy=false;revealRetry=false;revealLoadToken++;revealItems=drawn;revealIndex=-1;revealPreviousFocus=document.activeElement;
+ revealBusy=false;revealLoadToken++;revealItems=drawn;revealIndex=-1;revealPreviousFocus=document.activeElement;
  badgePreloads.clear();warmUpcomingBadges();
  const overlay=$('revealOverlay');overlay.hidden=false;document.body.classList.add('reveal-open');
  $('revealHeading').textContent=drawn.length===10?'10連ガチャ開封':'ガチャ開封';
@@ -603,14 +609,19 @@ function showRevealedBadge(d,token,art){
  revealTimer=null;
  if($('revealOverlay').hidden||!revealBusy||token!==revealLoadToken)return;
  const stage=$('revealStage');
- // The image was fully loaded and decoded before the case started opening.
- revealRetry=false;
+ // Rendering may fall back to the already-saved badge name if its art cannot load.
  stage.classList.add('case-revealed',d.v==='holo'?'reveal-holo':d.v==='step'?'reveal-step':'reveal-g1-normal');
  const card=document.createElement('div');card.className='reveal-card';
  const name=document.createElement('div');name.className='name';name.textContent=d.v==='step'?d.r.race:d.r.name;
  const status=document.createElement('div');status.className='count'+(d.first?' reveal-new':'');
  status.textContent=d.first?'NEW!':'重複 +'+d.pointsEarned+' pt';
- card.append(art,name,status);stage.append(card);
+ if(art)card.append(art);
+ else{
+  const fallback=document.createElement('div');fallback.className='reveal-art-fallback';
+  fallback.textContent='画像を表示できません。バッジは獲得済みです。';
+  card.append(fallback);
+ }
+ card.append(name,status);stage.append(card);
  $('revealCount').textContent=(revealIndex+1)+' / '+revealItems.length+'枚';
  warmUpcomingBadges();
  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -622,25 +633,16 @@ function showRevealedBadge(d,token,art){
 }
 async function revealNext(){
  if(!revealItems.length||revealBusy)return;
- if(!revealRetry&&revealIndex>=revealItems.length-1){if(revealItems.length===1)closeReveal();else showRevealSummary();return;}
- if(revealRetry){
-  const retryURL=badgeAssetURL(revealItems[revealIndex]);if(retryURL)badgePreloads.delete(retryURL);
- }else revealIndex++;
- revealRetry=false;
+ if(revealIndex>=revealItems.length-1){if(revealItems.length===1)closeReveal();else showRevealSummary();return;}
+ revealIndex++;
  const d=revealItems[revealIndex],token=++revealLoadToken;
  revealBusy=true;$('revealNext').disabled=true;
  prepareAwardCase();
  $('revealCount').textContent=(revealIndex+1)+' / '+revealItems.length+'枚 — 準備中';
  $('revealNext').textContent='準備中…';
- // Keep the lid closed until the image is ready; never pause mid-opening.
- const art=await waitForBadge(d);
+ // Images can be late or missing; they must never hold the reveal sequence.
+ const art=await waitForBadge(d).catch(()=>null);
  if(token!==revealLoadToken||$('revealOverlay').hidden||!revealBusy)return;
- if(!art){
-  revealBusy=false;revealRetry=true;
-  $('revealCount').textContent=(revealIndex+1)+' / '+revealItems.length+'枚 — 読み込みエラー';
-  $('revealNext').disabled=false;$('revealNext').textContent='画像を再読み込み';
-  return;
- }
  $('revealCount').textContent=(revealIndex+1)+' / '+revealItems.length+'枚 — 開封中';
  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -653,7 +655,7 @@ function showRevealSummary(){
  if(!revealItems.length)return;
  if(revealTimer!==null){clearTimeout(revealTimer);revealTimer=null;}
  if(revealFinishTimer!==null){clearTimeout(revealFinishTimer);revealFinishTimer=null;}
- revealBusy=false;revealRetry=false;revealLoadToken++;revealIndex=revealItems.length-1;
+ revealBusy=false;revealLoadToken++;revealIndex=revealItems.length-1;
  const stage=$('revealStage');stage.className='reveal-stage bk-reveal-summary';stage.replaceChildren();
  const grid=document.createElement('div');grid.className='bk-reveal-grid';
  for(const d of revealItems){
@@ -676,7 +678,7 @@ function revealSkip(){showRevealSummary();}
 function closeReveal(){
  if(revealTimer!==null){clearTimeout(revealTimer);revealTimer=null;}
  if(revealFinishTimer!==null){clearTimeout(revealFinishTimer);revealFinishTimer=null;}
- revealBusy=false;revealRetry=false;revealLoadToken++;badgePreloads.clear();
+ revealBusy=false;revealLoadToken++;badgePreloads.clear();
  $('revealOverlay').hidden=true;document.body.classList.remove('reveal-open');
  revealItems=[];revealIndex=-1;
  if(revealPreviousFocus?.isConnected)revealPreviousFocus.focus();
