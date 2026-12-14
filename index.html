@@ -3666,12 +3666,59 @@ function bkMeta(b,key){
  return null;
 }
 function bkDistanceBand(n){if(!Number.isFinite(n))return null;return n<=1400?'〜1400m':n<=1800?'1401〜1800m':n<=2400?'1801〜2400m':'2401m〜'}
-function bkDetailValue(b,key){if(key==='style'){const raw=b.betStyle||b.mode||b.betMode||null;return ({normal:'通常',box:'BOX',wheel:'流し',formation:'フォーメーション',通常:'通常',BOX:'BOX',流し:'流し',フォーメーション:'フォーメーション'})[raw]||null;}if(key==='restriction'){
+// Verified JRA result headers for 2026-12-13, used only by the analysis tab.
+// Keyed by exact calendar date, venue, and race. Not a result or settlement input.
+const bkVerifiedAnalytics20261213={
+ "2026-12-13|中山|1":["稍重","その他（一般）"],
+ "2026-12-13|中山|2":["良","その他（一般）"],
+ "2026-12-13|中山|3":["稍重","その他（一般）"],
+ "2026-12-13|中山|4":[null,"その他（一般）"],
+ "2026-12-13|中山|5":["良","その他（一般）"],
+ "2026-12-13|中山|6":["稍重","その他（一般）"],
+ "2026-12-13|中山|7":["稍重","その他（一般）"],
+ "2026-12-13|中山|8":["稍重","その他（一般）"],
+ "2026-12-13|中山|9":["良","その他（一般）"],
+ "2026-12-13|中山|10":["稍重","その他（一般）"],
+ "2026-12-13|中山|11":["稍重","その他（一般）"],
+ "2026-12-13|中山|12":["良","その他（一般）"],
+ "2026-12-13|中京|1":["稍重","牝馬限定"],
+ "2026-12-13|中京|2":["稍重","その他（一般）"],
+ "2026-12-13|中京|3":["稍重","その他（一般）"],
+ "2026-12-13|中京|4":["良","その他（一般）"],
+ "2026-12-13|中京|5":["稍重","その他（一般）"],
+ "2026-12-13|中京|6":["稍重","その他（一般）"],
+ "2026-12-13|中京|7":["稍重","若手騎手"],
+ "2026-12-13|中京|8":["良","その他（一般）"],
+ "2026-12-13|中京|9":["良","牝馬限定"],
+ "2026-12-13|中京|10":["稍重","その他（一般）"],
+ "2026-12-13|中京|11":["良","その他（一般）"],
+ "2026-12-13|中京|12":["良","その他（一般）"],
+ "2026-12-13|阪神|1":["良","牝馬限定"],
+ "2026-12-13|阪神|2":["良","その他（一般）"],
+ "2026-12-13|阪神|3":["良","その他（一般）"],
+ "2026-12-13|阪神|4":["良","その他（一般）"],
+ "2026-12-13|阪神|5":["良","その他（一般）"],
+ "2026-12-13|阪神|6":["良","その他（一般）"],
+ "2026-12-13|阪神|7":["良","その他（一般）"],
+ "2026-12-13|阪神|8":["良","その他（一般）"],
+ "2026-12-13|阪神|9":["良","その他（一般）"],
+ "2026-12-13|阪神|10":["良","その他（一般）"],
+ "2026-12-13|阪神|11":["良","牝馬限定"],
+ "2026-12-13|阪神|12":["良","その他（一般）"],
+};
+function bkDetailValue(b,key){
  const verifiedKey=[b?.raceDate,b?.raceVenue,Number(b?.raceNumber)].join('|');
+ const verifiedDay=bkVerifiedAnalytics20261213[verifiedKey];
+ if(key==='going'){
+  const prior=bkMeta(b,key);
+  return ['良','稍重','重','不良'].includes(prior)?prior:(verifiedDay?.[0]??prior);
+ }
+if(key==='style'){const raw=b.betStyle||b.mode||b.betMode||null;return ({normal:'通常',box:'BOX',wheel:'流し',formation:'フォーメーション',通常:'通常',BOX:'BOX',流し:'流し',フォーメーション:'フォーメーション'})[raw]||null;}if(key==='restriction'){
  try{
   const official=JSON.parse(localStorage.getItem(bkOfficialRestrictionKey)||'{}');
   if(['牝馬限定','若手騎手','その他（一般）'].includes(official?.[verifiedKey]))return [official[verifiedKey]];
  }catch{}
+ if(verifiedDay?.[1])return [verifiedDay[1]];
  const historicalCategories={"2026-11-21|京都|1":"牝馬限定","2026-11-21|京都|2":"その他（一般）","2026-11-21|京都|4":"その他（一般）","2026-11-21|福島|1":"牝馬限定","2026-11-21|福島|2":"その他（一般）","2026-11-21|福島|3":"その他（一般）","2026-11-23|福島|4":"その他（一般）","2026-11-22|京都|1":"牝馬限定","2026-11-22|京都|4":"その他（一般）","2026-11-22|京都|11":"その他（一般）","2026-11-22|東京|1":"その他（一般）","2026-11-22|東京|12":"その他（一般）","2026-11-23|福島|1":"その他（一般）","2026-11-23|東京|7":"その他（一般）"};
  const verified=historicalCategories[verifiedKey]||bkVerifiedEntryCategory.get(verifiedKey);
  if(verified)return [verified];
