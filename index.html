@@ -3666,9 +3666,9 @@ function bkMeta(b,key){
  return null;
 }
 function bkDistanceBand(n){if(!Number.isFinite(n))return null;return n<=1400?'〜1400m':n<=1800?'1401〜1800m':n<=2400?'1801〜2400m':'2401m〜'}
-// Verified JRA result headers for 2026-12-13, used only by the analysis tab.
+// Verified JRA result headers for specific completed race dates, used only by the analysis tab.
 // Keyed by exact calendar date, venue, and race. Not a result or settlement input.
-const bkVerifiedAnalytics20261213={
+const bkVerifiedAnalyticsFallback={
  "2026-12-13|中山|1":["稍重","その他（一般）"],
  "2026-12-13|中山|2":["良","その他（一般）"],
  "2026-12-13|中山|3":["稍重","その他（一般）"],
@@ -3705,10 +3705,13 @@ const bkVerifiedAnalytics20261213={
  "2026-12-13|阪神|10":["良","その他（一般）"],
  "2026-12-13|阪神|11":["良","牝馬限定"],
  "2026-12-13|阪神|12":["良","その他（一般）"],
+ "2026-12-20|中山|10":["不良",null],
+ "2026-12-20|阪神|10":["稍重",null],
+ "2026-12-20|中京|11":["稍重",null],
 };
 function bkDetailValue(b,key){
  const verifiedKey=[b?.raceDate,b?.raceVenue,Number(b?.raceNumber)].join('|');
- const verifiedDay=bkVerifiedAnalytics20261213[verifiedKey];
+ const verifiedDay=bkVerifiedAnalyticsFallback[verifiedKey];
  if(key==='going'){
   const prior=bkMeta(b,key);
   return ['良','稍重','重','不良'].includes(prior)?prior:(verifiedDay?.[0]??prior);
