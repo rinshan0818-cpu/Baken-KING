@@ -869,8 +869,8 @@ body.bk-payout-locked #realAutoSettle[disabled]{display:none!important}
 .bk-grade{background:#f3e5bc;color:#76531d;padding:4px 9px;border-radius:5px;font-weight:900}
 .bk-race-hero h2{font-size:23px;margin:12px 0 10px;color:white;letter-spacing:.01em}
 .bk-race-class-tag{display:inline-block;margin:10px 6px 0 0;padding:5px 10px;background:#e4efff;color:#153764;border:1px solid #b7d3ff;border-radius:6px;font-size:12px;font-weight:800}.bk-race-class-tag[hidden]{display:none!important}
-.bk-race-class-tag.bk-grade-g1{background:linear-gradient(135deg,#fff0a6,#dca623);border-color:#a87b0b;color:#523800}
-.bk-race-class-tag.bk-grade-g2{background:linear-gradient(135deg,#f7f9fc,#afb8c6);border-color:#8695a7;color:#293a50}
+.bk-race-class-tag.bk-grade-g1,.bk-race-class-tag.bk-grade-jg1{background:linear-gradient(135deg,#fff0a6,#dca623);border-color:#a87b0b;color:#523800}
+.bk-race-class-tag.bk-grade-g2,.bk-race-class-tag.bk-grade-jg2{background:linear-gradient(135deg,#f7f9fc,#afb8c6);border-color:#8695a7;color:#293a50}
 .bk-race-class-tag.bk-grade-g3,.bk-race-class-tag.bk-grade-jg3{background:linear-gradient(135deg,#efc8a5,#b87346);border-color:#975127;color:#49240f}
 .bk-race-class-tag.bk-grade-listed,.bk-race-class-tag.bk-grade-open{background:#d9f4a6;border-color:#9ac854;color:#345400}
 
@@ -2338,8 +2338,8 @@ main.wrap > section.bk-home[data-tab="home"]:not([hidden]){box-sizing:border-box
 
 /* v5.82: restore the class/grade badge's original colored appearance after moving it into condition tags. */
 #autumnFixtureCard .bk-race-condition-labels > .bk-race-class-tag{background:#e4efff;color:#153764;border:1px solid #b7d3ff;font-weight:800;padding:5px 10px}
-#autumnFixtureCard .bk-race-condition-labels > .bk-race-class-tag.bk-grade-g1{background:linear-gradient(135deg,#fff0a6,#dca623);border-color:#a87b0b;color:#523800}
-#autumnFixtureCard .bk-race-condition-labels > .bk-race-class-tag.bk-grade-g2{background:linear-gradient(135deg,#f7f9fc,#afb8c6);border-color:#8695a7;color:#293a50}
+#autumnFixtureCard .bk-race-condition-labels > .bk-race-class-tag.bk-grade-g1,#autumnFixtureCard .bk-race-condition-labels > .bk-race-class-tag.bk-grade-jg1{background:linear-gradient(135deg,#fff0a6,#dca623);border-color:#a87b0b;color:#523800}
+#autumnFixtureCard .bk-race-condition-labels > .bk-race-class-tag.bk-grade-g2,#autumnFixtureCard .bk-race-condition-labels > .bk-race-class-tag.bk-grade-jg2{background:linear-gradient(135deg,#f7f9fc,#afb8c6);border-color:#8695a7;color:#293a50}
 #autumnFixtureCard .bk-race-condition-labels > .bk-race-class-tag.bk-grade-g3,
 #autumnFixtureCard .bk-race-condition-labels > .bk-race-class-tag.bk-grade-jg3{background:linear-gradient(135deg,#efc8a5,#b87346);border-color:#975127;color:#49240f}
 #autumnFixtureCard .bk-race-condition-labels > .bk-race-class-tag.bk-grade-listed,
@@ -2886,7 +2886,9 @@ function bkTicketTabRaceName(b){
  const explicit=card?.raceConditions?.grade||card?.raceConditions?.raceGrade||card?.grade||'';
  const raw=verified[key]||explicit||(!card?(b.raceMeta?.grade||b.raceMeta?.raceGrade||b.grade||b.raceGrade):'')||'';
  const normalized=String(raw).trim().toUpperCase().replace(/[･·]/g,'・').replace(/[ⅠⅡⅢ]/g,x=>({'Ⅰ':'1','Ⅱ':'2','Ⅲ':'3'})[x]||x);
- const grade=/^J[・-]?G(?:3|III)$/.test(normalized)?'J・G3':
+ const grade=/^J[・-]?G(?:1|I)$/.test(normalized)?'J・G1':
+  /^J[・-]?G(?:2|II)$/.test(normalized)?'J・G2':
+  /^J[・-]?G(?:3|III)$/.test(normalized)?'J・G3':
   /^(?:G1|GI)$/.test(normalized)?'G1':
   /^(?:G2|GII)$/.test(normalized)?'G2':
   /^(?:G3|GIII)$/.test(normalized)?'G3':'';
@@ -3411,7 +3413,7 @@ $('count').textContent=s.bets.length+'件';renderDashboards();$('seasons').textC
 
 const bkVenues=['札幌','函館','福島','新潟','東京','中山','中京','京都','阪神','小倉'];
 let bkDetail='venue';
-const bkDetailFields={venue:{label:'競馬場',values:bkVenues},surface:{label:'コース',values:['芝','ダート','障害']},distance:{label:'距離',values:['〜1400m','1401〜1800m','1801〜2400m','2401m〜']},class:{label:'クラス',values:['新馬','未勝利','1勝クラス','2勝クラス','3勝クラス','オープン','リステッド','J・GⅢ','GⅢ','GⅡ','GⅠ']},weightRule:{label:'負担重量区分',values:['ハンデ','別定','定量','馬齢']},restriction:{label:'出走条件（簡易）',values:['牝馬限定','若手騎手','その他（一般）','データ未連携']},raceKind:{label:'平地・障害',values:['平地','障害']},going:{label:'馬場状態',values:['良','稍重','重','不良']},style:{label:'買い方',values:['通常','BOX','流し','フォーメーション']},fieldSize:{label:'頭数',values:['〜9頭','10〜13頭','14〜16頭','17頭以上']}};
+const bkDetailFields={venue:{label:'競馬場',values:bkVenues},surface:{label:'コース',values:['芝','ダート','障害']},distance:{label:'距離',values:['〜1400m','1401〜1800m','1801〜2400m','2401m〜']},class:{label:'クラス',values:['新馬','未勝利','1勝クラス','2勝クラス','3勝クラス','オープン','リステッド','J・GⅢ','J・GⅡ','J・GⅠ','GⅢ','GⅡ','GⅠ']},weightRule:{label:'負担重量区分',values:['ハンデ','別定','定量','馬齢']},restriction:{label:'出走条件（簡易）',values:['牝馬限定','若手騎手','その他（一般）','データ未連携']},raceKind:{label:'平地・障害',values:['平地','障害']},going:{label:'馬場状態',values:['良','稍重','重','不良']},style:{label:'買い方',values:['通常','BOX','流し','フォーメーション']},fieldSize:{label:'頭数',values:['〜9頭','10〜13頭','14〜16頭','17頭以上']}};
 function bkPurchaseRaceMeta(race){
  const c=race?.raceConditions||{};
  const safe=(v)=>typeof v==='string'&&v.trim()?v.trim():null;
@@ -3481,6 +3483,8 @@ function bkNormalizeGrade(value){
   .replace(/[１-３]/g,c=>String(c.charCodeAt(0)-65296))
   .replace(/Ｇ/g,'G').replace(/[･·]/g,'・').replace(/[\s_－-]/g,'')
   .replace(/[（）()]/g,'');
+ if(/^(J・?G1|J・?GI)$/.test(t))return 'J・GⅠ';
+ if(/^(J・?G2|J・?GII)$/.test(t))return 'J・GⅡ';
  if(/^(J・?G3|J・?GIII)$/.test(t))return 'J・GⅢ';
  if(/^(G1|GI)$/.test(t))return 'GⅠ';
  if(/^(G2|GII)$/.test(t))return 'GⅡ';
@@ -4932,6 +4936,8 @@ bkTicketRaceTitle=function(b){
    let gradeTier='';
    if(/^(?:G[1Ⅰ]|GI)$/i.test(officialGrade))gradeTier='g1';
    else if(/^(?:G[2Ⅱ]|GII)$/i.test(officialGrade))gradeTier='g2';
+   else if(/^(?:J[・-]?G[1Ⅰ]|J[・-]?GI)$/i.test(officialGrade))gradeTier='jg1';
+   else if(/^(?:J[・-]?G[2Ⅱ]|J[・-]?GII)$/i.test(officialGrade))gradeTier='jg2';
    else if(/^(?:J[・-]?G[3Ⅲ]|J[・-]?GIII)$/i.test(officialGrade))gradeTier='jg3';
    else if(/^(?:G[3Ⅲ]|GIII)$/i.test(officialGrade))gradeTier='g3';
    else if(/^(?:リステッド|\\(L\\)|L)$/i.test(officialGrade))gradeTier='listed';
@@ -4940,7 +4946,7 @@ bkTicketRaceTitle=function(b){
    // Grade is authoritative when explicitly present on the JRA card; the
    // class field may be absent or use a separate 'special race' designation.
    if(ordinaryClass)gradeTier='';
-   const raceClass=ordinaryClass||(gradeTier==='g1'?'G1':gradeTier==='g2'?'G2':gradeTier==='g3'?'G3':gradeTier==='jg3'?'J・G3':gradeTier==='listed'?'リステッド':
+   const raceClass=ordinaryClass||(gradeTier==='g1'?'G1':gradeTier==='g2'?'G2':gradeTier==='g3'?'G3':gradeTier==='jg1'?'J・G1':gradeTier==='jg2'?'J・G2':gradeTier==='jg3'?'J・G3':gradeTier==='listed'?'リステッド':
     (classes.includes(rule.classCondition)?rule.classCondition:''));
    let classTag=hero.querySelector('.bk-race-class-tag');
    if(!classTag){classTag=document.createElement('span');classTag.className='bk-race-class-tag';hero.insertBefore(classTag,hero.querySelector('h2'))}
